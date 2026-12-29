@@ -12,12 +12,6 @@ export default function App() {
           CounterProvider, with no props passed between them.
         </p>
 
-        {/* TODO: remove this note once CounterProvider and useCounter work. */}
-        <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Starter: the buttons don't change the count yet. Implement <code>CounterProvider</code> and{' '}
-          <code>useCounter</code> in <code>src/context/CounterContext.tsx</code>.
-        </p>
-
         <CounterProvider>
           <div className="mt-6 grid gap-4">
             <CounterDisplay />

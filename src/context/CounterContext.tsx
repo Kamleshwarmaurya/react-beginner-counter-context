@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 export interface CounterContextValue {
   count: number;
@@ -9,21 +9,24 @@ export interface CounterContextValue {
 // `undefined` as the default lets useCounter() detect a missing provider.
 const CounterContext = createContext<CounterContextValue | undefined>(undefined);
 
-// Placeholder so the UI renders before you start. Delete it once your provider works.
-const placeholder: CounterContextValue = { count: 0, increment: () => {}, decrement: () => {} };
-
 export function CounterProvider({ children }: { children: ReactNode }) {
-  // TODO 1: keep `count` in state, starting at 0.
-  // TODO 2: write increment() and decrement(). decrement() must never take count below 0.
-  //         Use the functional update form: setCount((c) => ...).
-  // TODO 3: pass { count, increment, decrement } as the context value instead of `placeholder`.
-  //         Bonus: wrap the functions in useCallback and the value in useMemo.
-  return <CounterContext value={placeholder}>{children}</CounterContext>;
+  const [count, setCount] = useState(0);
+
+  const increment = useCallback(() => setCount((c) => c + 1), []);
+  const decrement = useCallback(() => setCount((c) => Math.max(0, c - 1)), []);
+
+  // A stable object: consumers re-render only when `count` changes.
+  const value = useMemo(() => ({ count, increment, decrement }), [count, increment, decrement]);
+
+  return <CounterContext value={value}>{children}</CounterContext>;
 }
 
 export function useCounter(): CounterContextValue {
-  // TODO 4: read CounterContext with useContext. If it is undefined (no provider above),
-  //         throw new Error('useCounter must be used within a <CounterProvider>. ...')
-  //         with a sentence telling the developer how to fix it.
-  return useContext(CounterContext) ?? placeholder;
+  const ctx = useContext(CounterContext);
+  if (ctx === undefined) {
+    throw new Error(
+      'useCounter must be used within a <CounterProvider>. Wrap the component (or a parent) in <CounterProvider>.',
+    );
+  }
+  return ctx;
 }
